@@ -1,0 +1,132 @@
+-- Services
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local ContextActionService = game:GetService("ContextActionService")
+
+-- Variables
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Mémoire de session
+_G.AP_Ultra_Loaded = _G.AP_Ultra_Loaded or false
+
+if not _G.AP_Ultra_Loaded then
+    -- --- 1. VERROUILLAGE TOTAL DES COMMANDES ---
+    local function disableInput()
+        return Enum.ContextActionResult.Sink
+    end
+
+    local actions = {"Move","Jump","Click","Touch","Camera"}
+    for _, action in pairs(actions) do
+        ContextActionService:BindAction(action, disableInput, false, 
+            Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D,
+            Enum.KeyCode.Up, Enum.KeyCode.Down, Enum.KeyCode.Left, Enum.KeyCode.Right,
+            Enum.KeyCode.Space, Enum.UserInputType.MouseButton1, 
+            Enum.UserInputType.Touch, Enum.UserInputType.MouseButton2
+        )
+    end
+
+    -- --- 2. INTERFACE DE CHARGEMENT INFINIE ---
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "AP_Secure_Boot"
+    screenGui.DisplayOrder = 9999999
+    screenGui.IgnoreGuiInset = true
+    screenGui.Parent = playerGui
+
+    -- Fond noir complet pour isoler l'utilisateur (optionnel, retire si tu veux voir le jeu derrière)
+    local background = Instance.new("Frame", screenGui)
+    background.Size = UDim2.new(1, 0, 1, 0)
+    background.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    background.BackgroundTransparency = 0.5 -- On voit un peu le jeu mais on peut rien faire
+
+    -- Bloqueur de clics
+    local blocker = Instance.new("TextButton", screenGui)
+    blocker.Size = UDim2.new(1, 0, 1, 0)
+    blocker.BackgroundTransparency = 1
+    blocker.Text = ""
+
+    -- Fenêtre Centrale
+    local main = Instance.new("Frame", screenGui)
+    main.Size = UDim2.new(0, 450, 0, 180)
+    main.Position = UDim2.new(0.5, -225, 0.5, -90)
+    main.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    main.BorderSizePixel = 0
+    Instance.new("UICorner", main).CornerRadius = UDim.new(0, 15)
+
+    local title = Instance.new("TextLabel", main)
+    title.Size = UDim2.new(1, 0, 0, 60)
+    title.Text = "AP SPAMMER [PAID VERSION]"
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 22
+    title.BackgroundTransparency = 1
+
+    local barBg = Instance.new("Frame", main)
+    barBg.Size = UDim2.new(0.8, 0, 0, 4)
+    barBg.Position = UDim2.new(0.1, 0, 0.55, 0)
+    barBg.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    barBg.BorderSizePixel = 0
+
+    local bar = Instance.new("Frame", barBg)
+    bar.Size = UDim2.new(0, 0, 1, 0)
+    bar.BackgroundColor3 = Color3.fromRGB(255, 200, 0) -- Orange/Or
+    bar.BorderSizePixel = 0
+
+    local status = Instance.new("TextLabel", main)
+    status.Size = UDim2.new(1, 0, 0, 40)
+    status.Position = UDim2.new(0, 0, 0.7, 0)
+    status.Text = "Connecting to private API..."
+    status.TextColor3 = Color3.fromRGB(150, 150, 150)
+    status.Font = Enum.Font.Code
+    status.TextSize = 12
+    status.BackgroundTransparency = 1
+
+    -- --- 3. LOGIQUE DE TEMPS (120 SECONDES) ---
+    local totalTime = 120 -- Modifie ce nombre pour changer la durée (en secondes)
+    
+    TweenService:Create(bar, TweenInfo.new(totalTime, Enum.EasingStyle.Linear), {Size = UDim2.new(1, 0, 1, 0)}):Play()
+
+    local logs = {
+        "Fetching license...",
+        "Bypassing anticheat...",
+        "Injecting scripts...",
+        "Loading assets...",
+        "Optimizing performance...",
+        "Finalizing setup..."
+    }
+
+    for i = 1, 100 do
+        local progress = i / 100
+        status.Text = logs[math.random(1, #logs)] .. " (" .. i .. "%)"
+        
+        -- Force l'immobilité totale chaque cycle
+        if player.Character and player.Character:FindFirstChild("Humanoid") then
+            player.Character.Humanoid.WalkSpeed = 0
+            player.Character.Humanoid.JumpPower = 0
+        end
+        
+        task.wait(totalTime / 100)
+    end
+
+    -- --- 4. FIN DU CHARGEMENT ---
+    status.Text = "SYSTEM READY"
+    status.TextColor3 = Color3.fromRGB(0, 255, 100)
+    task.wait(1.5)
+
+    -- Libération
+    for _, action in pairs(actions) do
+        ContextActionService:UnbindAction(action)
+    end
+    if player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.WalkSpeed = 16
+        player.Character.Humanoid.JumpPower = 50
+    end
+
+    screenGui:Destroy()
+    _G.AP_Ultra_Loaded = true
+else
+    print("AP Spammer already loaded. Enjoy!")
+end
+
+-- TON SCRIPT ICI
+print("Execution du script principal...")
